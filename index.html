@@ -145,9 +145,10 @@ body{background:#F1F4EE;font-family:var(--font-anthropic-sans)}
 
 /* Controls & Pills */
 .rz-ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-.rz-ctl input{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);flex:1 1 220px;min-width:0}
-.rz-ctl select.dash-select{background-color:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:14px}
-.rz-pill{font:600 12.5px/1 var(--fb);padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+#dash-root .rz-ctl input{font:inherit;font-size:14px;height:36px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);flex:1 1 220px;min-width:0}
+#dash-root .rz-ctl select.dash-select{font:inherit;font-size:14px;height:36px;box-sizing:border-box;padding:0 32px 0 12px;border:1px solid var(--line);border-radius:8px;background-color:var(--panel);color:var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%238B948E' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+#dash-root .rz-ctl select.dash-select:hover,#dash-root .rz-ctl input:focus{border-color:var(--pitch);outline:none}
+.rz-pill{display:inline-flex;align-items:center;height:36px;box-sizing:border-box;font:600 12.5px/1 var(--fb);padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
 .rz-pill:hover{border-color:var(--pitch);color:var(--pitch)}
 .rz-pill[aria-pressed=true]{background:var(--pitch);border-color:var(--pitch);color:#fff}
 .rz-pill.amb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
