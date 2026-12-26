@@ -477,6 +477,7 @@ body{background:#F1F4EE;font-family:var(--font-anthropic-sans)}
           </select>
           <button type='button' class='rz-pill' data-toggle-for='t-trips' data-toggle='no-daytrips' aria-pressed='false'>Ohne Tagesausflüge</button>
           <button type='button' class='rz-pill' data-toggle-for='t-trips' data-toggle='no-heimat' aria-pressed='false'>Ohne Heimatbesuche</button>
+          <button type='button' class='rz-pill' data-toggle-for='t-trips' data-toggle='only-alone' aria-pressed='false'>Nur allein</button>
           <button type='button' class='rz-pill' data-toggle-for='t-trips' data-toggle='only-events' aria-pressed='false'>Nur mit Events</button>
         </div>
         <div class='rz-box rz-cards'>
@@ -879,7 +880,7 @@ dash.calc('trips_view', {
     const y = getYear();
     return trips
       .filter((r) => !y || Number(r.year) === y)
-      .map((r) => ({...r, key: `t${r.id}`, ev_short: evList(r.events_s)}));
+      .map((r) => ({...r, key: `t${r.id}`, ev_short: evList(r.events_s), solo_tag: String(r.with_all || '').trim() ? '' : 'allein solo'}));
   }
 });
 
@@ -1276,6 +1277,7 @@ dash.calc('hero_kpis', {
     if (typ) rows = rows.filter((r) => r.type === typ);
     if (togs.includes('no-daytrips')) rows = rows.filter((r) => r.type !== 'Tagesausflug');
     if (togs.includes('no-heimat')) rows = rows.filter((r) => !r.heimat);
+    if (togs.includes('only-alone')) rows = rows.filter((r) => !String(r.with_all || '').trim());
     if (togs.includes('only-events')) rows = rows.filter((r) => Boolean(r.events_s));
     if (q) rows = rows.filter((r) => q.split(' ').filter(Boolean).every((w) => Object.values(r).some((v) => String(v ?? '').toLowerCase().includes(w))));
     const st = sortState.get(table);
@@ -1507,13 +1509,21 @@ dash.calc('hero_kpis', {
     el.innerHTML = `
       <div class='rz-split-h'>
         <span><b>${pW}%</b> in Begleitung (${F.int(withP)} Übernachtungsreisen)</span>
-        <span><b>${pA}%</b> allein unterwegs (${F.int(alone)})</span>
+        <span class='rz-alone-link' style='cursor:pointer;text-decoration:underline;text-underline-offset:3px' title='Alle Solo-Reisen in „Alle Reisen“ anzeigen'><b>${pA}%</b> allein unterwegs (${F.int(alone)}) →</span>
       </div>
       <div class='rz-stackbar'>
         <i style='width:${pW}%;background:var(--pitch)'></i>
         <i style='width:${pA}%;background:var(--accent)'></i>
       </div>
     `;
+    const al = el.querySelector('.rz-alone-link');
+    if (al) al.addEventListener('click', () => {
+      const btn = document.querySelector("[data-toggle-for='t-trips'][data-toggle='only-alone']");
+      const nd = document.querySelector("[data-toggle-for='t-trips'][data-toggle='no-daytrips']");
+      if (btn) btn.setAttribute('aria-pressed', 'true');
+      if (nd) nd.setAttribute('aria-pressed', 'true');
+      filterTripsBy('');
+    });
   });
 
   dash.draw('comp', (el) => {
