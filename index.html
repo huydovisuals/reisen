@@ -243,12 +243,13 @@ body{background:#F1F4EE;font-family:var(--font-anthropic-sans)}
 /* Bars, Charts, Heatmap, KPIs */
 .rz-bars{display:grid;gap:8px}
 .rz-bars.scroll{max-height:430px;overflow-y:auto;padding-right:4px}
-.rz-bar{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) 8.5rem;gap:10px;align-items:center;font-size:13.5px}
+.rz-bar{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) 3rem 5rem;gap:8px;align-items:center;font-size:13.5px}
 .rz-bar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rz-bar .t{height:11px;background:var(--panel2);border-radius:3px;overflow:hidden;display:flex}
 .rz-bar .t i{display:block;height:100%;border-radius:3px}
 .rz-bar .v{font:600 12.5px var(--fm);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-@media (max-width:560px){.rz-bar{grid-template-columns:minmax(0,6.5rem) minmax(0,1fr) 6.8rem!important;gap:8px;font-size:12.5px}.rz-bar .v small{display:none}}
+.rz-bar .s{font:400 12px var(--fm);font-variant-numeric:tabular-nums;color:var(--muted);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.rz-bar{grid-template-columns:minmax(0,6.5rem) minmax(0,1fr) 5.2rem!important;gap:8px;font-size:12.5px}.rz-bar .s{display:none}}
 .rz-bar .v small{font-weight:400;color:var(--muted)}
 .rz-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .rz-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -1399,11 +1400,13 @@ dash.calc('hero_kpis', {
 (() => {
   const {fmt, F, COL} = window.RZ;
 
-  /* ---------- Bar Helper (fixed value column so all tracks share identical 100% width) ---------- */
-  const bar = (label, frac, color, valueText, sub, colW, valW) => {
+  /* ---------- Bar Helper (4-col Swiss grid: label | equal-width track | right-aligned main val | left-aligned sub) ---------- */
+  const bar = (label, frac, color, valueText, sub, colW, valW, subW) => {
     const row = document.createElement('div');
     row.className = 'rz-bar';
-    if (colW || valW) row.style.gridTemplateColumns = `${colW || 'minmax(0,7.5rem)'} minmax(0,1fr) ${valW || '8.5rem'}`;
+    row.style.gridTemplateColumns = sub
+      ? `${colW || 'minmax(0,7.5rem)'} minmax(0,1fr) ${valW || '3rem'} ${subW || '5rem'}`
+      : `${colW || 'minmax(0,7.5rem)'} minmax(0,1fr) ${valW || '4rem'}`;
     const lab = document.createElement('span');
     lab.className = 'lab'; lab.textContent = label; lab.title = label;
     const t = document.createElement('span'); t.className = 't';
@@ -1413,8 +1416,12 @@ dash.calc('hero_kpis', {
     t.appendChild(i);
     const v = document.createElement('span'); v.className = 'v';
     v.textContent = valueText;
-    if (sub) { const s = document.createElement('small'); s.textContent = ` ${sub}`; v.appendChild(s); }
     row.append(lab, t, v);
+    if (sub) {
+      const s = document.createElement('span'); s.className = 's';
+      s.textContent = sub; s.title = sub;
+      row.appendChild(s);
+    }
     return row;
   };
 
@@ -1425,8 +1432,8 @@ dash.calc('hero_kpis', {
     const max = d3.max(g.data, (d) => d.km) || 1;
     el.replaceChildren(...g.data.map((d) => bar(
       d.mode, d.km / max, COL[d.mode] || 'var(--draw)', `${F.int(d.km)} km`,
-      [d.legs > 0 ? `${F.int(d.legs)}×` : '', `max ${F.int(d.longest)}`].filter(Boolean).map((s) => `· ${s}`).join(' '),
-      'minmax(0,6.2rem)', '14.5rem'
+      [d.legs > 0 ? `${F.int(d.legs)}×` : '', `max ${F.int(d.longest)}`].filter(Boolean).join(' · '),
+      'minmax(0,6rem)', '6.2rem', '8.6rem'
     )));
   });
 
@@ -1535,7 +1542,7 @@ dash.calc('hero_kpis', {
     const top = g.data.slice(0, 12);
     const max = d3.max(top, (d) => d.trips) || 1;
     el.replaceChildren(...top.map((d, k) => {
-      const r = bar(d.person, d.trips / max, k < 3 ? 'var(--pitch)' : 'var(--hl)', `${F.int(d.trips)}`, `· ${F.int(d.nights)} N.`, 'minmax(0,9rem)', '7.6rem');
+      const r = bar(d.person, d.trips / max, k < 3 ? 'var(--pitch)' : 'var(--hl)', `${F.int(d.trips)}`, `· ${F.int(d.nights)} N.`, 'minmax(0,8.5rem)', '2.2rem', '4.8rem');
       r.classList.add('click'); r.title = `Buddy-Profil für ${d.person} öffnen`;
       r.addEventListener('click', () => openBuddyCard(d.person));
       return r;
@@ -1548,7 +1555,7 @@ dash.calc('hero_kpis', {
     const top = g.data.slice(0, 12);
     const max = d3.max(top, (d) => d.events) || 1;
     el.replaceChildren(...top.map((d, k) => {
-      const r = bar(d.person, d.events / max, k < 3 ? 'var(--accent)' : 'var(--race)', `${F.int(d.events)}`, d.events === 1 ? 'Event' : 'Events', 'minmax(0,9rem)', '6.8rem');
+      const r = bar(d.person, d.events / max, k < 3 ? 'var(--accent)' : 'var(--race)', `${F.int(d.events)}`, d.events === 1 ? 'Event' : 'Events', 'minmax(0,8.5rem)', '2.2rem', '4.2rem');
       r.classList.add('click'); r.title = `Buddy-Profil für ${d.person} öffnen`;
       r.addEventListener('click', () => openBuddyCard(d.person));
       return r;
@@ -1667,7 +1674,9 @@ dash.calc('hero_kpis', {
         : metric === 'hours' ? `${F.dec1(r.hours)} h`
         : `${F.int(r.km)} km`;
       const sub = metric === 'flights' ? `· ${F.dec1(r.hours)} h` : `· ${F.int(r.flights)}×`;
-      return bar(r.ac, r[metric] / max, isWidebody(r.ac) ? 'var(--accent)' : 'var(--race)', val, sub, 'minmax(0,9.5rem)', metric === 'km' ? '10.6rem' : '8.2rem');
+      const valW = metric === 'flights' ? '2.2rem' : metric === 'hours' ? '4.8rem' : '6.2rem';
+      const subW = metric === 'flights' ? '5.2rem' : '3.2rem';
+      return bar(r.ac, r[metric] / max, isWidebody(r.ac) ? 'var(--accent)' : 'var(--race)', val, sub, 'minmax(0,9.5rem)', valW, subW);
     }));
   });
 
@@ -1698,7 +1707,7 @@ dash.calc('hero_kpis', {
     const max = d3.max(rows, (r) => r.n) || 1;
     el.replaceChildren(...rows.map((r, idx) => bar(
       `${r.code} · ${r.name}`, r.n / max, idx < 3 ? 'var(--pitch)' : 'var(--hl)',
-      `${F.int(r.n)}`, 'Starts/Land.', 'minmax(0,10.5rem)', '8.8rem'
+      `${F.int(r.n)}`, 'Starts/Land.', 'minmax(0,10.2rem)', '2.4rem', '6.2rem'
     )));
   });
 
